@@ -1475,7 +1475,7 @@ function render() {
     default: {
       if (S.err) { h = '<div class="err"><div class="m">' + esc(S.err) + '</div><small>[AC] :Cancel<br>[◀][▶]:Goto</small></div>'; break; }
       if (S.calcMode === 'calcprompt') { h = '<div class="pr"><div style="font-size:13px;font-weight:700">' + esc(S.prm.label) + '</div>'; }
-      const exprHtml = '<div class="in"><span class="inner">' + renderTokens(S.main.tok, S.main.cur, S.res === null) + '</span></div>';
+      const exprHtml = '<div class="in' + (S.res === null ? ' solo' : '') + '"><span class="inner">' + renderTokens(S.main.tok, S.main.cur, S.res === null) + '</span></div>';
       let outHtml = '';
       if (S.res !== null) {
         let node; try { if (S.dms && S.res instanceof N) node = T(dmsString(S.res.f)); else node = fmtVal(S.res, S.showDec); } catch (e) { node = T('Math ERROR'); }
@@ -1733,7 +1733,7 @@ function setupInput() {
   $('#screen').addEventListener('pointerdown', ev => { if (tapCursor(ev)) { ev.preventDefault(); haptic(0); render(); } });
 }
 function fit() {
-  const s = Math.min(window.innerWidth / 360, window.innerHeight / 650); STAGE_SCALE = s; const st = $('#stage'); st.style.transform = 'scale(' + s + ')'; st.style.left = Math.max(0, (window.innerWidth - 360 * s) / 2) + 'px'; st.style.top = (document.documentElement.classList.contains('web') ? Math.max(0, (window.innerHeight - 650 * s) / 2) : 0) + 'px';
+  const s = Math.min(window.innerWidth / 360, window.innerHeight / 650); STAGE_SCALE = s * 0.965; const st = $('#stage'); st.style.transform = 'scale(' + s + ')'; st.style.left = Math.max(0, (window.innerWidth - 360 * s) / 2) + 'px'; st.style.top = (document.documentElement.classList.contains('web') ? Math.max(0, (window.innerHeight - 650 * s) / 2) : 0) + 'px';
 }
 window.addEventListener('resize', fit);
 window.addEventListener('DOMContentLoaded', () => { buildKeys(); setupInput(); fit(); render(); setupPet(); });
@@ -1905,13 +1905,18 @@ function setupPet() {
   const cv = document.createElement('canvas'); cv.width = 20; cv.height = 21; el.appendChild(cv); PET.cv = cv; drawPet();
   el.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); haptic(1); el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); toggleChat(); });
   const tips = ['눌러서 물어봐!', '오늘도 합격각!', '공식 필요해?', '계산 도와줄게', '√3 = 1.732...'];
-  setInterval(() => { if (PET.chat || Math.random() < .55) return; const t = $('#pettip'); t.textContent = tips[Math.floor(Math.random() * tips.length)]; t.style.left = Math.max(4, Math.min(290, PET.x - 20)) + 'px'; t.style.top = '-2px'; t.style.opacity = 1; setTimeout(() => { t.style.opacity = 0; }, 2200); }, 9000);
+  setInterval(() => { if (PET.chat || Math.random() < .55) return; const t = $('#pettip'); t.textContent = tips[Math.floor(Math.random() * tips.length)]; t.style.left = Math.max(4, Math.min(250, PET.x - 20)) + 'px'; t.style.top = '-2px'; t.style.opacity = 1; setTimeout(() => { t.style.opacity = 0; }, 2200); }, 9000);
   requestAnimationFrame(petLoop);
   // 창 버튼
-  const hasNative = !!NB(); if (!hasNative) { $('#wmove').style.display = 'none'; $('#wclose').style.display = 'none'; }
+  const hasNative = !!NB(); if (!hasNative) { ['#wmove', '#wmin', '#wclose'].forEach(id => { $(id).style.display = 'none'; }); }
   const press = (id, fn) => { const b = $(id); b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); b.classList.add('pressed'); haptic(0); fn(ev); }); const up = () => b.classList.remove('pressed'); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); };
   press('#wmove', () => { const b = NB(); if (b && b.startDrag) b.startDrag(); });
   press('#wclose', () => nativeCmd(5));
+  press('#wmin', () => { toggleChat(false); nativeCmd(4); });
+  // 투명도 바
+  const opr = $('#opr'), opv = $('#opv'); const setOp = v => { v = Math.max(35, Math.min(100, Number(v) || 100)); $('#body').style.opacity = (v / 100).toFixed(2); opr.value = v; opv.textContent = v + '%'; try { localStorage.setItem('bodyOp', String(v)); } catch (e) {} };
+  let op0 = 100; try { op0 = Number(localStorage.getItem('bodyOp')) || 100; } catch (e) {} setOp(op0);
+  opr.addEventListener('input', () => setOp(opr.value));
   // 대화창
   $('#chatx').addEventListener('pointerdown', ev => { ev.preventDefault(); toggleChat(false); });
   $('#chatsend').addEventListener('click', sendChat);
@@ -1925,7 +1930,7 @@ function petLoop(t) {
   if (!PET.chat) {
     if (PET.wait > 0) { PET.wait -= dt; if (PET.frame) { PET.frame = 0; drawPet(); } }
     else {
-      const d = PET.tx - PET.x; if (Math.abs(d) < 1) { PET.wait = 1 + Math.random() * 3.5; PET.tx = 46 + Math.random() * 228; }
+      const d = PET.tx - PET.x; if (Math.abs(d) < 1) { PET.wait = 1 + Math.random() * 3.5; PET.tx = 48 + Math.random() * 188; }
       else { PET.dir = d > 0 ? 1 : -1; PET.x += PET.dir * Math.min(Math.abs(d), 24 * dt); PET.ft += dt; if (PET.ft > .16) { PET.ft = 0; PET.frame ^= 1; drawPet(); } }
     }
   }

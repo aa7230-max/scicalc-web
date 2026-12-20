@@ -14,23 +14,23 @@
 html.web,html.web body{background:#d9d6cf}
 html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:"Helvetica Neue",Arial,"Noto Sans",sans-serif}
 #stage{position:absolute;left:0;top:0;width:360px;height:650px;transform-origin:0 0}
-#body{position:absolute;inset:0;border-radius:34px;background:linear-gradient(165deg,#f6f4ef 0%,#ece9e2 45%,#e2ded5 100%);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1.5px #d3cec4,inset 0 -6px 14px rgba(120,110,90,.18);overflow:hidden}
+#body{position:absolute;inset:0;border-radius:34px;transform:scale(.965);transform-origin:50% 50%;background:linear-gradient(165deg,#faf1e3 0%,#f3e6d1 45%,#e9d9bf 100%);box-shadow:0 4px 12px rgba(40,25,5,.45),0 0 0 1px rgba(110,80,40,.35),inset 0 1px 0 #fffaf0,inset 0 0 0 1.5px #dcc9aa,inset 0 -6px 14px rgba(140,100,50,.2);overflow:hidden;transition:opacity .15s}
 #body::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at 15% -10%,rgba(255,255,255,.55),transparent 55%)}
-#brand{position:absolute;left:48px;top:11px;right:48px;height:18px;color:#3a3d40;font-size:9px;letter-spacing:.6px;display:flex;justify-content:space-between;align-items:center;z-index:1}
+#brand{position:absolute;left:52px;top:11px;right:84px;height:18px;color:#4a3f33;font-size:9px;letter-spacing:.6px;display:flex;justify-content:space-between;align-items:center;z-index:1}
 #brand b{font-size:12px;letter-spacing:1.5px;color:#2b2e31}
 #brand i{font-style:normal;color:#6a6e72;font-weight:600;font-size:9px;letter-spacing:.5px;margin-left:1px}
-#solar{width:70px;height:12px;border-radius:2px;border:1px solid #4a3a2c;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 45%),repeating-linear-gradient(90deg,#6b4a32 0 8px,#3b2a1d 8px 9px)}
-.wb{position:absolute;top:7px;width:30px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#55595d;background:linear-gradient(180deg,#fbfaf7,#e6e3dc);box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 1px 0 #fff;z-index:3;touch-action:none}
+.wb{position:absolute;top:7px;width:30px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#55595d;background:linear-gradient(180deg,#fdf8ef,#eadcc6);box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 1px 0 #fff;z-index:3;touch-action:none}
 .wb.pressed{filter:brightness(.92);transform:scale(.94)}
-#wmove{left:12px;cursor:move;font-size:14px;letter-spacing:-1px}#wclose{right:12px;font-size:13px}
-#lcdwrap{position:absolute;left:16px;top:38px;width:328px;height:146px;background:linear-gradient(#cfcac0,#bdb8ad);border-radius:12px;padding:4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.35),0 1px 0 #fff;z-index:1}
+#wmove{left:12px;cursor:move;font-size:14px;letter-spacing:-1px}#wclose{right:12px;font-size:13px}#wmin{right:46px;font-size:14px;font-weight:700}
+#lcdwrap{position:absolute;left:16px;top:38px;width:328px;height:146px;background:linear-gradient(#d6c8b2,#c2b29a);border-radius:12px;padding:4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.35),0 1px 0 #fff;z-index:1}
 #lcd{position:relative;width:100%;height:100%;background:linear-gradient(170deg,#2a2f34,#15181b 70%);border-radius:9px;overflow:hidden;color:#f2f5f6;box-shadow:inset 0 0 10px rgba(0,0,0,.7)}
 #lcd::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.10),rgba(255,255,255,0) 40%)}
 #status{position:absolute;left:0;right:0;top:0;height:15px;display:flex;gap:3px;padding:2px 3px;font-size:8.5px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.12);white-space:nowrap;overflow:hidden}
 #status span{opacity:.13}#status span.on{opacity:1;color:#8fe0e2}
 #screen{position:absolute;left:0;right:0;top:16px;bottom:0;overflow:hidden}
-.in{position:absolute;left:5px;right:5px;top:3px;height:64px;overflow:hidden;font-size:20px;line-height:1.1;white-space:nowrap}
-.in .inner{display:inline-block;min-width:100%;transition:none}
+.in{position:absolute;left:5px;right:5px;top:6px;height:62px;overflow:hidden;font-size:20px;line-height:1.1;white-space:nowrap;display:flex;align-items:flex-end}
+.in.solo{top:auto;bottom:8px;height:76px}
+.in .inner{display:inline-block;min-width:100%;flex-shrink:0;transition:none}
 .out{position:absolute;left:5px;right:6px;bottom:3px;text-align:right;font-size:24px;color:#7fe0e3;line-height:1.1;white-space:nowrap}
 .out .row,.in .row{display:inline-flex;align-items:center;vertical-align:middle}
 .std{position:absolute;left:6px;bottom:4px;font-size:11px;font-weight:700;background:#7fe0e3;color:#15181b;padding:1px 6px;border-radius:3px}
@@ -112,7 +112,7 @@ table.gr td.sel{background:#e9eef0;color:#15181b}
 #pet{position:absolute;left:150px;top:2px;width:40px;height:42px;z-index:4;image-rendering:pixelated;transition:none;touch-action:none}
 #pet canvas{width:40px;height:42px;image-rendering:pixelated;display:block;pointer-events:none}
 #pet.hop{animation:hop .45s cubic-bezier(.3,1.4,.5,1)}@keyframes hop{40%{transform:translateY(-12px) var(--flip)}}
-#chat{position:absolute;left:18px;right:18px;top:46px;z-index:6;background:#fffdf8;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.06);padding:10px;display:none;color:#2b2e31}
+#chat{position:absolute;left:22px;right:22px;top:52px;z-index:6;background:#fffdf8;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.06);padding:10px;display:none;color:#2b2e31}
 #chat.open{display:block;animation:enter .2s cubic-bezier(.2,.8,.2,1)}
 #chat .tl{font-size:12px;font-weight:700;margin:0 0 7px 2px;display:flex;justify-content:space-between}
 #chat .tl span{color:#999;font-weight:400}
@@ -124,18 +124,23 @@ table.gr td.sel{background:#e9eef0;color:#15181b}
 #chat .tools{display:flex;gap:6px;margin-top:9px}
 #chat .tools div{flex:1;text-align:center;font-size:11.5px;padding:7px 0;border-radius:10px;background:#f1eee7;color:#444}
 #chat .tools div.pressed{filter:brightness(.92)}
+#chat .op{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11.5px;color:#555}
+#chat .op input{flex:1;height:22px;border:0;padding:0;accent-color:#ec5a1b;background:transparent}
+#chat .op b{width:34px;text-align:right;font-weight:600}
 #pettip{position:absolute;z-index:5;font-size:10px;background:#fffdf8;color:#333;padding:3px 7px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.2);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
 </style></head>
 <body>
 <div id="stage"><div id="body">
- <div class="wb" id="wmove" title="이동">✥</div><div class="wb" id="wclose" title="끄기">✕</div>
- <div id="brand"><span><b>SC-570</b><i>EX</i></span><div id="solar"></div><span>NATURAL DISPLAY</span></div>
+ <div class="wb" id="wmove" title="이동">✥</div><div class="wb" id="wmin" title="최소화">—</div><div class="wb" id="wclose" title="끄기">✕</div>
+ <div id="brand"><span><b>SC-570</b><i>EX</i></span><span>NATURAL DISPLAY</span></div>
  <div id="pet"></div><div id="pettip"></div>
- <div id="chat"><div class="tl">구글 AI에게 물어보기 <span id="chatx">닫기 ✕</span></div>
-  <div class="row"><input id="chatin" type="text" placeholder="문제·공식 입력" enterkeyhint="search"><button id="chatsend">보내기</button><button class="cam" id="chatcam" title="사진으로 풀기">📷</button></div>
-  <div class="tools"><div data-c="4">— 최소화</div><div data-c="3">◐ 투명도</div><div data-c="2">☝ 터치 통과</div></div></div>
  <div id="lcdwrap"><div id="lcd"><div id="status"></div><div id="screen"></div></div></div>
  <div id="keys"><div id="kg1" class="kg"></div><div id="kg2" class="kg"></div></div>
-</div></div>
+</div>
+ <div id="chat"><div class="tl">구글 AI에게 물어보기 <span id="chatx">닫기 ✕</span></div>
+  <div class="row"><input id="chatin" type="text" placeholder="문제·공식 입력" enterkeyhint="search"><button id="chatsend">보내기</button><button class="cam" id="chatcam" title="사진으로 풀기">📷</button></div>
+  <div class="op">투명도<input id="opr" type="range" min="35" max="100" step="1" value="100"><b id="opv">100%</b></div>
+  <div class="tools"><div data-c="2">☝ 터치 통과 (뒤 화면 누르기)</div></div></div>
+</div>
 <script src="app.js"></script>
 </body></html>
