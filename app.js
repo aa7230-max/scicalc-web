@@ -1119,7 +1119,7 @@ function renderTokens(tok, cur, showCur) {
   let h2 = html; // tokens left over (unmatched closers) are skipped
   return L === 0 ? h2.replace(/<span class="box"[^>]*><\/span>/, '') : h2;
 }
-const RADSVG = '<svg class="rad" viewBox="0 0 10 20" preserveAspectRatio="none"><path d="M0.6 12.5 L2.6 10.8 L5.6 18.6 L9.6 1 L10 1" fill="none" stroke="#1a1d14" stroke-width="1.6" stroke-linejoin="miter" vector-effect="non-scaling-stroke"/></svg>';
+const RADSVG = '<svg class="rad" viewBox="0 0 10 20" preserveAspectRatio="none"><path d="M0.6 12.5 L2.6 10.8 L5.6 18.6 L9.6 1 L10 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="miter" vector-effect="non-scaling-stroke"/></svg>';
 function engNode(x, shift) {
   if (x === 0) return T('0');
   const neg = x < 0; const a = Math.abs(x); let e = Math.floor(Math.log10(a)); e = e - (((e % 3) + 3) % 3) + shift;
@@ -1522,9 +1522,9 @@ const KEYS = [
 ];
 const KEYS2 = [
   ['n7', '7', 'light', 'CONST'], ['n8', '8', 'light', 'CONV'], ['n9', '9', 'light', 'CLR'], ['del', 'DEL', 'ac', 'INS'], ['ac', 'AC', 'ac', ''],
-  ['n4', '4', 'light', 'MATRIX'], ['n5', '5', 'light', 'VECTOR'], ['n6', '6', 'light', ''], ['mul', '×', 'light', 'nPr'], ['div', '÷', 'light', 'nCr'],
-  ['n1', '1', 'light', 'STAT'], ['n2', '2', 'light', 'CMPLX'], ['n3', '3', 'light', 'BASE'], ['add', '+', 'light', 'Pol'], ['sub', '−', 'light', 'Rec'],
-  ['n0', '0', 'light', 'Rnd'], ['dot', '.', 'light', 'Ran#', 'RanInt'], ['exp', '×10<sup>x</sup>', 'light', 'π', 'e'], ['ans', 'Ans', 'light', 'DRG▶'], ['eq', '=', 'light', '%']
+  ['n4', '4', 'light', 'MATRIX'], ['n5', '5', 'light', 'VECTOR'], ['n6', '6', 'light', ''], ['mul', '×', 'op', 'nPr'], ['div', '÷', 'op', 'nCr'],
+  ['n1', '1', 'light', 'STAT'], ['n2', '2', 'light', 'CMPLX'], ['n3', '3', 'light', 'BASE'], ['add', '+', 'op', 'Pol'], ['sub', '−', 'op', 'Rec'],
+  ['n0', '0', 'light', 'Rnd'], ['dot', '.', 'light', 'Ran#', 'RanInt'], ['exp', '×10<sup>x</sup>', 'light', 'π', 'e'], ['ans', 'Ans', 'op', 'DRG▶'], ['eq', '=', 'eq', '%']
 ];
 const OPKEYS = new Set(['inv', 'sq', 'pow', 'mul', 'div', 'add', 'sub', 'exp']);
 
@@ -1736,7 +1736,7 @@ function fit() {
   const s = Math.min(window.innerWidth / 360, window.innerHeight / 650); STAGE_SCALE = s; const st = $('#stage'); st.style.transform = 'scale(' + s + ')'; st.style.left = Math.max(0, (window.innerWidth - 360 * s) / 2) + 'px'; st.style.top = (document.documentElement.classList.contains('web') ? Math.max(0, (window.innerHeight - 650 * s) / 2) : 0) + 'px';
 }
 window.addEventListener('resize', fit);
-window.addEventListener('DOMContentLoaded', () => { buildKeys(); setupInput(); fit(); render(); });
+window.addEventListener('DOMContentLoaded', () => { buildKeys(); setupInput(); fit(); render(); setupPet(); });
 // 네이티브 → JS
 window.CalcApp = { softReset: () => { S.screen = 'calc'; S.menu = null; S.grid = null; S.prm = null; S.eqr = null; S.pend = null; S.err = null; S.res = null; S.shift = S.alpha = S.hyp = false; S.mode = 'COMP'; S.ctx.mode = 'COMP'; S.ctx.st.fmt = 'Norm1'; S.ctx.angle = 'Deg'; resetMain(); render(); }, setOpacity: v => { document.body.style.opacity = v; }, press, resetAll: () => { S.ctx = makeCtx(); } };
 // ===== 전기 도구: 공식 / 접두어 / 기록 / 복사 =====
@@ -1875,4 +1875,71 @@ function openTools() {
 if (!window.AndroidBridge) {
   document.documentElement.classList.add('web');
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+}
+
+// ===== 창 버튼 / 픽셀 캐릭터 / 구글 AI 대화창 =====
+const NB = () => (window.AndroidBridge && typeof window.AndroidBridge.cmd === 'function') ? window.AndroidBridge : null;
+function nativeCmd(op, arg) { const b = NB(); if (b) { try { b.cmd(op, arg || ''); return true; } catch (e) { } } return false; }
+const PET_PAL = { k: '#3a2622', b: '#f2c89c', d: '#dba779', w: '#fdf8ef', r: '#cf6a40', R: '#a94b2c', e: '#2a1a18', h: '#e8674a', y: '#ffd36e', p: '#f3a99b' };
+function petFrame(step) { // 20x21 격자에 그린 뒤 자동 외곽선
+  const W = 20, H = 21, g = Array.from({ length: H }, () => Array(W).fill(''));
+  const set = (x, y, c) => { if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = c; };
+  const rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c); };
+  rect(4, 6, 15, 17, 'b'); rect(4, 16, 15, 17, 'd'); rect(14, 7, 15, 16, 'd');       // 몸
+  rect(6, 8, 13, 12, 'w'); for (let x = 6; x <= 13; x++) { set(x, 7, 'k'); set(x, 13, 'k'); } for (let y = 8; y <= 12; y++) { set(5, y, 'k'); set(14, y, 'k'); } // 얼굴 화면
+  set(8, 10, 'e'); set(11, 10, 'e'); set(9, 11, 'e'); set(10, 11, 'e'); set(7, 11, 'p'); set(12, 11, 'p');
+  set(12, 15, 'h'); set(13, 15, 'h'); set(10, 15, 'k');                              // 하트와 표시
+  rect(3, 4, 11, 5, 'r'); rect(5, 3, 10, 3, 'r'); rect(3, 6, 11, 6, 'R'); set(6, 2, 'r'); // 베레모
+  set(14, 5, 'k'); set(14, 4, 'k'); set(14, 2, 'y'); set(13, 2, 'y'); set(15, 2, 'y'); set(14, 1, 'y'); set(14, 3, 'y'); // 안테나 별
+  if (step) { set(2, 10, 'b'); set(1, 9, 'b'); set(17, 10, 'b'); set(18, 9, 'b'); rect(5, 18, 6, 18, 'b'); rect(13, 18, 14, 18, 'b'); }
+  else { set(2, 12, 'b'); set(1, 13, 'b'); set(17, 12, 'b'); set(18, 13, 'b'); rect(6, 18, 7, 18, 'b'); rect(12, 18, 13, 18, 'b'); }
+  const out = g.map(r => r.slice());
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!g[y][x]) { const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const v = (g[y + dy] || [])[x + dx]; return v && v !== 'y' && v !== 'k'; }); if (n) out[y][x] = 'k'; }
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x2 = c.getContext('2d');
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (out[y][x]) { x2.fillStyle = PET_PAL[out[y][x]]; x2.fillRect(x, y, 1, 1); }
+  return c;
+}
+const PET = { x: 150, dir: 1, tx: 150, wait: 1.5, frame: 0, ft: 0, el: null, cv: null, frames: [], last: 0, chat: false };
+function setupPet() {
+  const el = $('#pet'); if (!el) return; PET.el = el; PET.frames = [petFrame(0), petFrame(1)];
+  const cv = document.createElement('canvas'); cv.width = 20; cv.height = 21; el.appendChild(cv); PET.cv = cv; drawPet();
+  el.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); haptic(1); el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); toggleChat(); });
+  const tips = ['눌러서 물어봐!', '오늘도 합격각!', '공식 필요해?', '계산 도와줄게', '√3 = 1.732...'];
+  setInterval(() => { if (PET.chat || Math.random() < .55) return; const t = $('#pettip'); t.textContent = tips[Math.floor(Math.random() * tips.length)]; t.style.left = Math.max(4, Math.min(290, PET.x - 20)) + 'px'; t.style.top = '-2px'; t.style.opacity = 1; setTimeout(() => { t.style.opacity = 0; }, 2200); }, 9000);
+  requestAnimationFrame(petLoop);
+  // 창 버튼
+  const hasNative = !!NB(); if (!hasNative) { $('#wmove').style.display = 'none'; $('#wclose').style.display = 'none'; }
+  const press = (id, fn) => { const b = $(id); b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); b.classList.add('pressed'); haptic(0); fn(ev); }); const up = () => b.classList.remove('pressed'); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); };
+  press('#wmove', () => { const b = NB(); if (b && b.startDrag) b.startDrag(); });
+  press('#wclose', () => nativeCmd(5));
+  // 대화창
+  $('#chatx').addEventListener('pointerdown', ev => { ev.preventDefault(); toggleChat(false); });
+  $('#chatsend').addEventListener('click', sendChat);
+  $('#chatin').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); sendChat(); } });
+  $('#chatcam').addEventListener('click', () => { toggleChat(false); if (!nativeCmd(1)) alert('새 버전 앱(APK)에서 됩니다.'); });
+  document.querySelectorAll('#chat .tools div').forEach(d => { d.addEventListener('pointerdown', ev => { ev.preventDefault(); d.classList.add('pressed'); haptic(0); }); d.addEventListener('pointerup', () => { d.classList.remove('pressed'); const c = Number(d.dataset.c); toggleChat(false); if (!nativeCmd(c)) alert('새 버전 앱(APK)에서 됩니다.'); }); });
+}
+function drawPet() { const x = PET.cv.getContext('2d'); x.clearRect(0, 0, 20, 21); x.drawImage(PET.frames[PET.frame], 0, 0); }
+function petLoop(t) {
+  const dt = Math.min(.05, (t - (PET.last || t)) / 1000); PET.last = t;
+  if (!PET.chat) {
+    if (PET.wait > 0) { PET.wait -= dt; if (PET.frame) { PET.frame = 0; drawPet(); } }
+    else {
+      const d = PET.tx - PET.x; if (Math.abs(d) < 1) { PET.wait = 1 + Math.random() * 3.5; PET.tx = 46 + Math.random() * 228; }
+      else { PET.dir = d > 0 ? 1 : -1; PET.x += PET.dir * Math.min(Math.abs(d), 24 * dt); PET.ft += dt; if (PET.ft > .16) { PET.ft = 0; PET.frame ^= 1; drawPet(); } }
+    }
+  }
+  const flip = PET.dir < 0 ? 'scaleX(-1)' : 'scaleX(1)'; PET.el.style.setProperty('--flip', flip);
+  PET.el.style.left = PET.x.toFixed(1) + 'px'; PET.el.style.transform = flip + (PET.frame ? ' translateY(-1px)' : '');
+  requestAnimationFrame(petLoop);
+}
+function toggleChat(open) {
+  const c = $('#chat'); const want = open === undefined ? !c.classList.contains('open') : open; PET.chat = want;
+  if (want) { c.classList.add('open'); nativeCmd(6); setTimeout(() => { const i = $('#chatin'); i.focus(); }, 180); }
+  else { c.classList.remove('open'); $('#chatin').blur(); nativeCmd(7); }
+}
+function sendChat() {
+  const q = $('#chatin').value.trim(); if (!q) return; haptic(1);
+  if (!nativeCmd(8, q)) window.open('https://www.google.com/search?udm=50&q=' + encodeURIComponent(q), '_blank');
+  $('#chatin').value = ''; toggleChat(false);
 }
