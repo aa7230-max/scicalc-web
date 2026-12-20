@@ -1911,6 +1911,8 @@ function setupPet() {
   const hasNative = !!NB(); if (!hasNative) { ['#wmove', '#wmin', '#wclose'].forEach(id => { $(id).style.display = 'none'; }); }
   const press = (id, fn) => { const b = $(id); b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); b.classList.add('pressed'); haptic(0); fn(ev); }); const up = () => b.classList.remove('pressed'); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); };
   press('#wmove', () => { const b = NB(); if (b && b.startDrag) b.startDrag(); });
+  // 틀(빈 곳) 아무 데나 잡고 끌면 이동
+  $('#body').addEventListener('pointerdown', ev => { if (ev.target.closest('.key,#pad,#lcdwrap,#pet,.wb,#chat')) return; const b = NB(); if (b && b.startDrag) b.startDrag(); });
   press('#wclose', () => nativeCmd(5));
   press('#wmin', () => { toggleChat(false); nativeCmd(4); });
   // 투명도 바
